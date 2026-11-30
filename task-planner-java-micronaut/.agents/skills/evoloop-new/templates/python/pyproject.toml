@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "__PROJECT_NAME__"
+version = "0.1.0"
+description = "Evaluation-ready __DOMAIN_TITLE__ agent application scaffolded with evoloop."
+requires-python = ">=3.11"
+dependencies = [
+__PYTHON_DEPS__
+]
+
+[project.scripts]
+__PROJECT_NAME__ = "__PACKAGE__.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/__PACKAGE__"]

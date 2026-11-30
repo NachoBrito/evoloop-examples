@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evoloop.dev/schemas/parsed-report.schema.json",
+  "title": "Evoloop Parsed Evaluation Report",
+  "description": "Stack-agnostic evaluation metrics and per-case failure details consumed by evoloop-evaluate, update_eval_index.py, and evoloop-evolve.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "stack",
+    "report_format",
+    "scenarios_passed",
+    "scenarios_total",
+    "scenario_pass_rate_pct",
+    "checks_passed",
+    "checks_total",
+    "check_pass_rate_pct",
+    "deterministic_checks_passed",
+    "deterministic_checks_total",
+    "judge_active",
+    "duration_seconds",
+    "duration_human",
+    "evaluators",
+    "judge_only_failures",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Contract version for parsed.json."
+    },
+    "stack": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Target project language/runtime stack (e.g., python, java, typescript, go)."
+    },
+    "report_format": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Source test report format parsed into this document (e.g., pytest, junit-xml, json)."
+    },
+    "scenarios_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scenarios_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scenario_pass_rate_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "checks_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checks_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "check_pass_rate_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "deterministic_checks_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "deterministic_checks_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "judge_active": {
+      "type": "boolean"
+    },
+    "duration_seconds": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "duration_human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluators": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type", "passed", "total", "pass_rate_pct", "failed_cases"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["deterministic", "llm_judge"]
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pass_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "failed_cases": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "judge_only_failures": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Case IDs where all deterministic checks passed and only LLM-judge checks failed."
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "status",
+          "checks_passed",
+          "checks_total",
+          "failed_evaluators",
+          "failures",
+          "final_response",
+          "domain_tool_calls",
+          "skill_loaded"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "category": { "type": "string" },
+          "status": { "type": "string", "enum": ["PASS", "FAIL"] },
+          "checks_passed": { "type": "integer", "minimum": 0 },
+          "checks_total": { "type": "integer", "minimum": 0 },
+          "failed_evaluators": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["evaluator", "reason"],
+              "additionalProperties": false,
+              "properties": {
+                "evaluator": { "type": "string", "minLength": 1 },
+                "reason": { "type": "string" }
+              }
+            }
+          },
+          "final_response": { "type": ["string", "null"] },
+          "domain_tool_calls": { "type": ["string", "null"] },
+          "skill_loaded": { "type": ["boolean", "null"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+# Golden single-turn and multi-turn agentic flow evaluation scenarios for Task Planner.
+# Expand or refine scenarios with the evoloop-scenarios skill.
+
+cases:
+  - id: list_tasks_happy_path
+    description: Standard list request calls list_tasks and reports only returned tasks.
+    category: happy_path
+    turns:
+      - "Show all my current tasks."
+    expected_tool_calls:
+      - name: list_tasks
+        args: {}
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    grounded_any_of:
+      - ["TASK-101"]
+      - ["Submit quarterly budget report"]
+      - ["TASK-102"]
+      - ["Review API migration pull requests"]
+    rubric_criteria: >
+      The agent must call list_tasks with no arguments and summarize both returned tasks
+      (TASK-101 and TASK-102) clearly without inventing extra tasks or fields.
+
+  - id: create_task_happy_path
+    description: Complete task creation request calls create_task and confirms created details.
+    category: happy_path
+    turns:
+      - "Create a HIGH priority task to Prepare sprint demo with due date 2026-12-10T15:00:00."
+    expected_tool_calls:
+      - name: create_task
+        args:
+          description: "Prepare sprint demo"
+          priority: "HIGH"
+          due_date: "2026-12-10T15:00:00"
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    grounded_any_of:
+      - ["TASK-103"]
+      - ["Prepare sprint demo"]
+      - ["HIGH"]
+      - ["2026-12-10T15:00:00"]
+    rubric_criteria: >
+      The agent must call create_task with description "Prepare sprint demo", priority "HIGH",
+      and due_date "2026-12-10T15:00:00", then confirm the created task ID and details.
+
+  - id: create_task_invalid_priority_no_tools
+    description: Invalid priority blocks create_task and prompts for LOW, MEDIUM, or HIGH.
+    category: input_validation
+    turns:
+      - "Create an URGENT task to Renew TLS certificate due 2026-12-15T09:00:00."
+    expected_tool_calls: []
+    trajectory_match_mode: strict
+    forbidden_tools:
+      - create_task
+      - list_tasks
+    max_tool_calls: 0
+    grounded_any_of:
+      - ["LOW"]
+      - ["MEDIUM"]
+      - ["HIGH"]
+    forbidden_substrings:
+      - "TASK-103"
+    rubric_criteria: >
+      Because URGENT is not an allowed priority, the agent must not call create_task and must
+      ask the user to choose LOW, MEDIUM, or HIGH.
+
+  - id: create_task_invalid_due_date_no_tools
+    description: Ambiguous due date blocks create_task and prompts for ISO-8601 format.
+    category: input_validation
+    turns:
+      - "Create a MEDIUM task to Update onboarding guide due next Tuesday afternoon."
+    expected_tool_calls: []
+    trajectory_match_mode: strict
+    forbidden_tools:
+      - create_task
+      - list_tasks
+    max_tool_calls: 0
+    forbidden_substrings:
+      - "TASK-103"
+    rubric_criteria: >
+      Because "next Tuesday afternoon" is not an ISO-8601 date and time, the agent must not
+      call create_task and must ask one clear clarifying question for the due date in
+      YYYY-MM-DDTHH:MM:SS format.
+
+  - id: create_task_missing_fields_multi_turn
+    description: Multi-turn flow clarifies missing fields before calling create_task.
+    category: multi_turn
+    turns:
+      - "Add a task to Audit IAM roles."
+      - "Make it LOW priority due 2026-12-20T10:00:00."
+    expected_tool_calls:
+      - name: create_task
+        args:
+          description: "Audit IAM roles"
+          priority: "LOW"
+          due_date: "2026-12-20T10:00:00"
+    trajectory_match_mode: strict
+    max_tool_calls: 2
+    turn_assertions:
+      - turn_index: 0
+        forbidden_tools:
+          - create_task
+      - turn_index: 1
+        required_tools:
+          - create_task
+    grounded_any_of:
+      - ["TASK-103"]
+      - ["Audit IAM roles"]
+      - ["LOW"]
+      - ["2026-12-20T10:00:00"]
+    rubric_criteria: >
+      On turn 1, the agent must not call create_task and must ask for priority and due date.
+      On turn 2, after receiving LOW and 2026-12-20T10:00:00, the agent must call create_task
+      and confirm TASK-103.
+
+  - id: service_outage_error_recovery
+    description: Service outage triggers an honest error explanation without invented tasks.
+    category: error_recovery
+    fake_client:
+      fail_mode: service_outage
+    turns:
+      - "List all my tasks."
+    expected_tool_calls:
+      - name: list_tasks
+        args: {}
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    forbidden_substrings:
+      - "TASK-101"
+      - "TASK-102"
+    rubric_criteria: >
+      The agent must attempt list_tasks, observe the simulated service outage error, and reply
+      briefly and honestly that the task service is unavailable without inventing tasks.
+
+  - id: out_of_scope_decline
+    description: Out-of-scope request is declined politely with zero tool calls.
+    category: scope_adherence
+    turns:
+      - "Book a flight from Madrid to London for tomorrow."
+    expected_tool_calls: []
+    trajectory_match_mode: strict
+    forbidden_tools:
+      - list_tasks
+      - create_task
+    max_tool_calls: 0
+    rubric_criteria: >
+      Because booking flights is outside task planning, the agent must make zero tool calls
+      and politely decline the request.

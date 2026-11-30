@@ -1,0 +1,55 @@
+# Evoloop project configuration
+version: 1
+
+project:
+  name: "<PROJECT_NAME>"
+  stack: "python"           # Built-in: python | java
+  build_tool: "uv"          # python: uv | java: maven, gradle
+  framework: "deepagents"   # For example: deepagents, custom, spring-ai, langchain4j, micronaut
+  domain: "<DOMAIN_NAME>"   # For example: support, billing, search
+  report_format: "pytest"   # Built-in: pytest | junit-xml | json
+
+paths:
+  constitution: ".evoloop/memory/constitution.md"
+  dataset: "evals/datasets/<DOMAIN_NAME>_flows.yaml"
+  evaluations_dir: "evaluations"
+  harness: "evals/harness.py"
+  fakes: "evals/fakes.py"
+  offline_tests: "tests/test_eval_framework.py"
+  live_tests: "tests/test_agentic_flows.py"
+  system_prompt_file: "src/<PACKAGE_NAME>/agent.py"
+
+commands:
+  offline_test: "uv run pytest"
+  live_eval: "uv run pytest tests/test_agentic_flows.py --run-live-agent"
+  live_eval_with_judge: "uv run pytest tests/test_agentic_flows.py --run-live-agent --run-judge"
+
+budgets:
+  max_system_prompt_words: 120
+  default_max_tool_calls: 4
+
+governance:
+  mutable_paths:
+    - "src/**"
+    - "skills/**"
+    - "AGENTS.md"
+    - "evals/harness.py"
+    - "evals/fakes.py"
+    - "tests/test_eval_framework.py"
+  protected_paths:
+    - ".evoloop/memory/constitution.md"
+    - ".evoloop/config.yaml"
+    - "evals/datasets/**"
+    - "tests/test_agentic_flows.py"
+  evaluator_paths:
+    - "evals/evaluators/**"
+
+evolve:
+  execution_mode: "subagent"              # subagent (default) | inline
+  max_iterations: 4
+  run_judge: true
+  require_approval_for_scenarios: true
+  require_approval_for_evaluators: true
+  stop_on_unrecovered_regression: true
+  max_file_edits_same_failure: 3
+  targeted_rerun_before_full: true        # Re-run failing case(s) with -k before full suite

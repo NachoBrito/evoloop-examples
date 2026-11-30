@@ -1,0 +1,48 @@
+version: 1
+budgets:
+  max_system_prompt_words: 120
+  default_max_tool_calls: 4
+evolve:
+  execution_mode: subagent
+  max_iterations: 4
+  run_judge: true
+  require_approval_for_scenarios: true
+  require_approval_for_evaluators: true
+  stop_on_unrecovered_regression: true
+  max_file_edits_same_failure: 3
+  targeted_rerun_before_full: true
+project:
+  name: task-planner-java-micronaut
+  stack: java
+  build_tool: maven
+  framework: micronaut
+  domain: task_planner
+  report_format: junit-xml
+  java_package: com.example.taskplanner
+paths:
+  dataset: evals/datasets/task_planner_flows.yaml
+  evaluations_dir: evaluations
+  constitution: .evoloop/memory/constitution.md
+  harness: src/test/java/com/example/taskplanner/evals/AgentAdapter.java
+  offline_tests: src/test/java/com/example/taskplanner/evals/EvalFrameworkTest.java
+  live_tests: src/test/java/com/example/taskplanner/evals/AgenticFlowEvalTest.java
+  junit_reports_dir: target/surefire-reports
+  system_prompt_file: src/main/java/com/example/taskplanner/TaskPlannerAgent.java
+commands:
+  offline_test: mvn test
+  live_eval: mvn test -Dtest=AgenticFlowEvalTest -DrunLiveAgent=true
+  live_eval_with_judge: mvn test -Dtest=AgenticFlowEvalTest -DrunLiveAgent=true -DrunJudge=true
+governance:
+  mutable_paths:
+  - src/main/**
+  - skills/**
+  - AGENTS.md
+  - src/test/java/com/example/taskplanner/evals/EvalFrameworkTest.java
+  protected_paths:
+  - .evoloop/memory/constitution.md
+  - .evoloop/config.yaml
+  - evals/datasets/**
+  - src/test/java/com/example/taskplanner/evals/AgenticFlowEvalTest.java
+  evaluator_paths:
+  - src/test/java/com/example/taskplanner/evals/DeterministicEvaluators.java
+  - src/test/java/com/example/taskplanner/evals/LlmJudgeEvaluators.java
