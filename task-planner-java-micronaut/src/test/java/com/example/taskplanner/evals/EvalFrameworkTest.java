@@ -63,6 +63,39 @@ class EvalFrameworkTest {
     }
 
     @Test
+    void systemPromptAndCreateTaskPriorityMetadataForbidSilentPriorityMapping() {
+        String promptLower = TaskPlannerAgent.SYSTEM_PROMPT.toLowerCase(Locale.ROOT);
+        assertTrue(
+                promptLower.contains("substitute") && promptLower.contains("map"),
+                "SYSTEM_PROMPT must forbid substituting or mapping unsupported priority labels");
+        assertTrue(
+                promptLower.contains("unsupported priority"),
+                "SYSTEM_PROMPT must mention unsupported priority values explicitly");
+
+        List<ToolSpecification> specs = ToolSpecifications.toolSpecificationsFrom(TaskPlannerTools.class);
+        ToolSpecification createTaskSpec = specs.stream()
+                .filter(spec -> "create_task".equals(spec.name()))
+                .findFirst()
+                .orElseThrow();
+        String toolDescLower = createTaskSpec.description().toLowerCase(Locale.ROOT);
+        assertTrue(
+                toolDescLower.contains("unsupported priority") && toolDescLower.contains("map"),
+                "create_task tool description must forbid mapping unsupported priority labels");
+
+        JsonStringSchema prioritySchema = assertInstanceOf(
+                JsonStringSchema.class,
+                createTaskSpec.parameters().properties().get("priority"),
+                "create_task priority parameter must use JsonStringSchema");
+        String priorityDescLower = prioritySchema.description().toLowerCase(Locale.ROOT);
+        assertTrue(
+                priorityDescLower.contains("exact user-supplied priority"),
+                "create_task priority @P description must require an exact user-supplied priority");
+        assertTrue(
+                priorityDescLower.contains("never map") && priorityDescLower.contains("unsupported priority"),
+                "create_task priority @P description must forbid mapping unsupported priority labels");
+    }
+
+    @Test
     void agentConfiguresCheckpointerAndPersistsMultiTurnState() {
         FakeTaskPlannerClient fake = new FakeTaskPlannerClient();
         TaskPlannerAgent agent = TaskPlannerAgent.create(fake);

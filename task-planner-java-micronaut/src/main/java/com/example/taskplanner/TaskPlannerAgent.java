@@ -27,15 +27,15 @@ public class TaskPlannerAgent {
 
     // Keep SYSTEM_PROMPT within 120 words. Consolidate rules instead of duplicate patches.
     public static final String SYSTEM_PROMPT =
-            "You are a Task Planner assistant. "
-                    + "You only list tasks or create tasks. "
+            "As a Task Planner assistant, only list or create tasks. "
                     + "If a request is outside task planning, decline politely with zero tool calls and never ask for task fields. "
                     + "Report only tasks from list_tasks or create_task, and never invent data. "
-                    + "Before you call create_task, verify a description, priority (LOW, MEDIUM, or HIGH), "
-                    + "and a user-supplied due_date in YYYY-MM-DDTHH:MM:SS format. "
-                    + "Never guess or convert relative or vague dates into timestamps. "
-                    + "If any field is missing, vague, or invalid, call zero tools and ask one clarifying question. "
-                    + "If a tool returns an error, reply briefly and honestly without invented data.";
+                    + "Before you call create_task, verify the description, priority (LOW, MEDIUM, or HIGH), "
+                    + "and user-supplied YYYY-MM-DDTHH:MM:SS due_date. "
+                    + "Never guess or convert relative or vague dates, "
+                    + "or substitute or map unsupported priority labels to LOW, MEDIUM, or HIGH. "
+                    + "If a field is missing, vague, or invalid, call zero tools and ask one question. "
+                    + "If a tool fails, reply briefly and honestly.";
 
     public static final Set<String> DOMAIN_TOOLS = Set.of("list_tasks", "create_task");
 

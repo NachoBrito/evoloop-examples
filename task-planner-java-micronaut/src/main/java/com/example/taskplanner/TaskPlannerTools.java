@@ -44,13 +44,14 @@ public class TaskPlannerTools {
 
     @io.micronaut.mcp.annotations.Tool(
             name = "create_task",
-            description = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and an explicit due_date in YYYY-MM-DDTHH:MM:SS format. Use only an exact timestamp from the user. Never guess or convert relative dates.")
+            description = "Create a task with a description, an exact priority (LOW, MEDIUM, or HIGH), and a YYYY-MM-DDTHH:MM:SS due_date. Use only exact user-supplied priority and timestamp values. Never map or substitute unsupported priority labels to LOW, MEDIUM, or HIGH. Never guess or convert relative dates.")
     @dev.langchain4j.agent.tool.Tool(
             name = "create_task",
-            value = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and an explicit due_date in YYYY-MM-DDTHH:MM:SS format. Use only an exact timestamp from the user. Never guess or convert relative dates.")
+            value = "Create a task with a description, an exact priority (LOW, MEDIUM, or HIGH), and a YYYY-MM-DDTHH:MM:SS due_date. Use only exact user-supplied priority and timestamp values. Never map or substitute unsupported priority labels to LOW, MEDIUM, or HIGH. Never guess or convert relative dates.")
     public String createTask(
             @P("Task description.") String description,
-            @P("Task priority: LOW, MEDIUM, or HIGH.") String priority,
+            @P("Exact user-supplied priority: LOW, MEDIUM, or HIGH. Never map or substitute unsupported priority labels to LOW, MEDIUM, or HIGH.")
+                    String priority,
             @P("Explicit user-supplied due date in ISO-8601 format (YYYY-MM-DDTHH:MM:SS), for example 2026-12-01T14:30:00. Never guess or convert relative dates.")
                     String due_date) {
         if (due_date == null || due_date.isBlank()) {
