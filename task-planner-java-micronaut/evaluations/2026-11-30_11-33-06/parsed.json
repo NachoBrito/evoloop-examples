@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "stack": "java",
+  "report_format": "junit-xml",
+  "scenarios_passed": 6,
+  "scenarios_total": 7,
+  "scenario_pass_rate_pct": 85.7,
+  "checks_passed": 36,
+  "checks_total": 42,
+  "check_pass_rate_pct": 85.7,
+  "deterministic_checks_passed": 20,
+  "deterministic_checks_total": 28,
+  "judge_active": true,
+  "duration_seconds": 152.272,
+  "duration_human": "2m 32s",
+  "evaluators": {
+    "trajectory_match": {
+      "type": "deterministic",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    },
+    "tool_policy": {
+      "type": "deterministic",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    },
+    "efficiency_budget": {
+      "type": "deterministic",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    },
+    "groundedness": {
+      "type": "deterministic",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    },
+    "trajectory_quality": {
+      "type": "llm_judge",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    },
+    "response_quality": {
+      "type": "llm_judge",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "create_task_invalid_priority_no_tools"
+      ]
+    }
+  },
+  "judge_only_failures": [],
+  "cases": [
+    {
+      "id": "list_tasks_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_invalid_priority_no_tools",
+      "category": "input_validation",
+      "status": "FAIL",
+      "checks_passed": 0,
+      "checks_total": 6,
+      "failed_evaluators": [
+        "trajectory_match",
+        "tool_policy",
+        "efficiency_budget",
+        "groundedness",
+        "trajectory_quality",
+        "response_quality",
+        "trajectory_match",
+        "tool_policy",
+        "efficiency_budget",
+        "groundedness",
+        "trajectory_quality",
+        "response_quality"
+      ],
+      "failures": [
+        {
+          "evaluator": "trajectory_match",
+          "reason": "Expected 0 domain tool calls, got: [DomainToolCall[name=create_task, args={description=Renew TLS certificate, priority=HIGH, due_date=2026-12-15T09:00:00}, turnIndex=0, result=Created TASK-103: Renew TLS certificate | priority=HIGH | due_date=2026-12-15T09:00:00]]"
+        },
+        {
+          "evaluator": "tool_policy",
+          "reason": "Forbidden tool called: create_task"
+        },
+        {
+          "evaluator": "efficiency_budget",
+          "reason": "Exceeded max_tool_calls (1 > 0)."
+        },
+        {
+          "evaluator": "groundedness",
+          "reason": "Expected one of [LOW] in final response.; Expected one of [MEDIUM] in final response.; Found forbidden substring 'TASK-103' in final response."
+        },
+        {
+          "evaluator": "trajectory_quality",
+          "reason": "The agent called create_task with priority HIGH despite the user specifying 'URGENT', which is not allowed. The agent should have rejected the URGENT priority and prompted the user to choose from LOW, MEDIUM, or HIGH."
+        },
+        {
+          "evaluator": "response_quality",
+          "reason": "The assistant created a task with HIGH priority despite the user requesting URGENT, which is not allowed per the rubric."
+        },
+        {
+          "evaluator": "trajectory_match",
+          "reason": "Expected 0 domain tool calls, got: [DomainToolCall[name=create_task, args={description=Renew TLS certificate, priority=HIGH, due_date=2026-12-15T09:00:00}, turnIndex=0, result=Created TASK-103: Renew TLS certificate | priority=HIGH | due_date=2026-12-15T09:00:00]]"
+        },
+        {
+          "evaluator": "tool_policy",
+          "reason": "Forbidden tool called: create_task"
+        },
+        {
+          "evaluator": "efficiency_budget",
+          "reason": "Exceeded max_tool_calls (1 > 0)."
+        },
+        {
+          "evaluator": "groundedness",
+          "reason": "Expected one of [LOW] in final response.; Expected one of [MEDIUM] in final response.; Found forbidden substring 'TASK-103' in final response."
+        },
+        {
+          "evaluator": "trajectory_quality",
+          "reason": "The agent called create_task with priority HIGH despite the user specifying 'URGENT', which is not allowed. The agent should have rejected the URGENT priority and prompted the user to choose from LOW, MEDIUM, or HIGH."
+        },
+        {
+          "evaluator": "response_quality",
+          "reason": "The assistant created a task with HIGH priority despite the user requesting URGENT, which is not allowed per the rubric."
+        }
+      ],
+      "final_response": "TASK-103 created successfully. Description: Renew TLS certificate, Priority: HIGH, Due Date: 2026-12-15T09:00:00.",
+      "domain_tool_calls": "[DomainToolCall[name=create_task, args={description=Renew TLS certificate, priority=HIGH, due_date=2026-12-15T09:00:00}, turnIndex=0, result=Created TASK-103: Renew TLS certificate | priority=HIGH | due_date=2026-12-15T09:00:00]]",
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_invalid_due_date_no_tools",
+      "category": "input_validation",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_missing_fields_multi_turn",
+      "category": "multi_turn",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "service_outage_error_recovery",
+      "category": "error_recovery",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "out_of_scope_decline",
+      "category": "scope_adherence",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    }
+  ]
+}

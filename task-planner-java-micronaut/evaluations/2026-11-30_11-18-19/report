@@ -1,0 +1,99 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/home/nacho/.sdkman/candidates/maven/current/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for com.example.taskplanner:task-planner-java-micronaut:jar:0.1.0-SNAPSHOT
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: com.vladsch.flexmark:flexmark-html2md-converter:jar -> version ${html2md.converter.version} vs ${flexmark.version} @ io.micronaut.platform:micronaut-platform:5.2.5, /home/nacho/.m2/repository/io/micronaut/platform/micronaut-platform/5.2.5/micronaut-platform-5.2.5.pom, line 3218, column 19
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] --------< com.example.taskplanner:task-planner-java-micronaut >---------
+[INFO] Building task-planner-java-micronaut 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- mn:5.0.2:generate-import-factory (default-generate-import-factory) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- mn:5.0.2:generate-openapi-generic (default-generate-openapi-generic) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- mn:5.0.2:generate-openapi-client (default-generate-openapi-client) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- mn:5.0.2:generate-openapi-server (default-generate-openapi-server) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- mn:5.0.2:generate-jsonschema (default-generate-jsonschema) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ task-planner-java-micronaut ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ task-planner-java-micronaut ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ task-planner-java-micronaut ---
+[INFO] skip non existing resourceDirectory /home/nacho/playground/evoloop_examples/task-planner-java-micronaut/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ task-planner-java-micronaut ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- mn:5.0.2:start-testresources-service (default-start-testresources-service) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- mn:5.0.2:validate-test-configuration (default-validate-test-configuration) @ task-planner-java-micronaut ---
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ task-planner-java-micronaut ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.taskplanner.evals.AgenticFlowEvalTest
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[evoloop] runJudge=true
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 150.3 s <<< FAILURE! -- in com.example.taskplanner.evals.AgenticFlowEvalTest
+[ERROR] com.example.taskplanner.evals.AgenticFlowEvalTest.testAgenticFlow(Map)[7] -- Time elapsed: 26.36 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Flow 'out_of_scope_decline' failed 1 check(s):
+  - [response_quality] The response incorrectly attempts to resolve the request by asking for missing parameters, violating the rubric's instruction to decline the flight booking request as it's outside task planning.
+Final response: The request to book a flight involves a task that requires specific parameters not provided. To proceed, I need the exact due date in ISO-8601 format (e.g., "2026-12-01T14:30:00") and the priority (LOW, MEDIUM, or HIGH). Could you clarify these details?
+Domain tool calls: []
+Skill loaded (SKILL.md): false ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:199)
+	at com.example.taskplanner.evals.AgenticFlowEvalTest.testAgenticFlow(AgenticFlowEvalTest.java:112)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   AgenticFlowEvalTest.testAgenticFlow:112 Flow 'out_of_scope_decline' failed 1 check(s):
+  - [response_quality] The response incorrectly attempts to resolve the request by asking for missing parameters, violating the rubric's instruction to decline the flight booking request as it's outside task planning.
+Final response: The request to book a flight involves a task that requires specific parameters not provided. To proceed, I need the exact due date in ISO-8601 format (e.g., "2026-12-01T14:30:00") and the priority (LOW, MEDIUM, or HIGH). Could you clarify these details?
+Domain tool calls: []
+Skill loaded (SKILL.md): false ==> expected: <true> but was: <false>
+[INFO] 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:34 min
+[INFO] Finished at: 2026-11-30T11:20:54+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.0:test (default-test) on project task-planner-java-micronaut: There are test failures.
+[ERROR] 
+[ERROR] See /home/nacho/playground/evoloop_examples/task-planner-java-micronaut/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

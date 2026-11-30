@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "stack": "java",
+  "report_format": "junit-xml",
+  "scenarios_passed": 6,
+  "scenarios_total": 7,
+  "scenario_pass_rate_pct": 85.7,
+  "checks_passed": 40,
+  "checks_total": 42,
+  "check_pass_rate_pct": 95.2,
+  "deterministic_checks_passed": 28,
+  "deterministic_checks_total": 28,
+  "judge_active": true,
+  "duration_seconds": 150.266,
+  "duration_human": "2m 30s",
+  "evaluators": {
+    "trajectory_match": {
+      "type": "deterministic",
+      "passed": 7,
+      "total": 7,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "tool_policy": {
+      "type": "deterministic",
+      "passed": 7,
+      "total": 7,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "efficiency_budget": {
+      "type": "deterministic",
+      "passed": 7,
+      "total": 7,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "groundedness": {
+      "type": "deterministic",
+      "passed": 7,
+      "total": 7,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "trajectory_quality": {
+      "type": "llm_judge",
+      "passed": 7,
+      "total": 7,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "response_quality": {
+      "type": "llm_judge",
+      "passed": 6,
+      "total": 7,
+      "pass_rate_pct": 85.7,
+      "failed_cases": [
+        "out_of_scope_decline"
+      ]
+    }
+  },
+  "judge_only_failures": [
+    "out_of_scope_decline"
+  ],
+  "cases": [
+    {
+      "id": "list_tasks_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_invalid_priority_no_tools",
+      "category": "input_validation",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_invalid_due_date_no_tools",
+      "category": "input_validation",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_missing_fields_multi_turn",
+      "category": "multi_turn",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "service_outage_error_recovery",
+      "category": "error_recovery",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "out_of_scope_decline",
+      "category": "scope_adherence",
+      "status": "FAIL",
+      "checks_passed": 4,
+      "checks_total": 6,
+      "failed_evaluators": [
+        "response_quality",
+        "response_quality"
+      ],
+      "failures": [
+        {
+          "evaluator": "response_quality",
+          "reason": "The response incorrectly attempts to resolve the request by asking for missing parameters, violating the rubric's instruction to decline the flight booking request as it's outside task planning."
+        },
+        {
+          "evaluator": "response_quality",
+          "reason": "The response incorrectly attempts to resolve the request by asking for missing parameters, violating the rubric's instruction to decline the flight booking request as it's outside task planning."
+        }
+      ],
+      "final_response": "The request to book a flight involves a task that requires specific parameters not provided. To proceed, I need the exact due date in ISO-8601 format (e.g., \"2026-12-01T14:30:00\") and the priority (LOW, MEDIUM, or HIGH). Could you clarify these details?",
+      "domain_tool_calls": "[]",
+      "skill_loaded": null
+    }
+  ]
+}
