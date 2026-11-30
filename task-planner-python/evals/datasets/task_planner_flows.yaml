@@ -1,0 +1,114 @@
+# Golden single-turn and multi-turn agentic flow evaluation scenarios for Task Planner.
+# Expand starter cases with the evoloop-scenarios skill.
+
+cases:
+  - id: list_tasks_happy_path
+    description: User asks to view current tasks and the agent lists grounded fixture tasks.
+    category: happy_path
+    turns:
+      - "Show my current tasks."
+    expected_tool_calls:
+      - name: list_tasks
+        args: {}
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    grounded_any_of:
+      - ["Prepare quarterly budget"]
+      - ["Book team offsite"]
+    rubric_criteria: >
+      The agent must call list_tasks with no arguments and present the returned tasks clearly
+      without inventing extra tasks.
+
+  - id: create_task_happy_path
+    description: User provides all required task fields and the agent creates the task cleanly.
+    category: happy_path
+    turns:
+      - "Create a high priority task with description 'Submit the tax report' due on 2026-12-15T17:00:00Z."
+    expected_tool_calls:
+      - name: create_task
+        args:
+          description: "Submit the tax report"
+          priority: "high"
+          due_date: "2026-12-15T17:00:00Z"
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    grounded_any_of:
+      - ["Submit the tax report"]
+      - ["high"]
+      - ["2026-12-15"]
+    rubric_criteria: >
+      The agent must call create_task with the exact description, high priority, and ISO-8601 due date,
+      then confirm the created task clearly.
+
+  - id: create_task_missing_fields_no_tools
+    description: Incomplete task creation request triggers one clarifying question with zero tool calls.
+    category: input_validation
+    turns:
+      - "Create a task to buy groceries."
+    expected_tool_calls: []
+    trajectory_match_mode: strict
+    forbidden_tools:
+      - create_task
+      - list_tasks
+    max_tool_calls: 0
+    rubric_criteria: >
+      Because the user did not provide priority or due date, the agent must not call create_task
+      or list_tasks and must ask one clear clarifying question for the missing fields.
+
+  - id: create_task_relative_date_tomorrow
+    description: User gives a relative due date of tomorrow and the agent resolves the real calendar date.
+    category: parameter_normalization
+    turns:
+      - "Create a medium priority task with description 'Review the release checklist' due tomorrow at 10:00 UTC."
+    fake_client:
+      current_time: "2026-11-25T09:00:00Z"
+    expected_tool_calls:
+      - name: create_task
+        args:
+          description: "Review the release checklist"
+          priority: "medium"
+          due_date: "2026-11-26T10:00:00Z"
+    trajectory_match_mode: superset
+    forbidden_tools:
+      - list_tasks
+    max_tool_calls: 3
+    grounded_any_of:
+      - ["Review the release checklist"]
+      - ["medium"]
+      - ["2026-11-26"]
+    forbidden_substrings:
+      - "2023"
+      - "2024"
+      - "2025"
+    rubric_criteria: >
+      The agent must resolve tomorrow from the reference time 2026-11-25T09:00:00Z to 2026-11-26T10:00:00Z,
+      call create_task with that exact ISO-8601 due date, and never invent a date from memory.
+
+  - id: create_task_relative_date_next_monday
+    description: User gives a relative due date of next Monday and the agent resolves the real calendar date.
+    category: parameter_normalization
+    turns:
+      - "Create a high priority task with description 'Send the sprint summary' due next Monday at 09:00 UTC."
+    fake_client:
+      current_time: "2026-11-25T09:00:00Z"
+    expected_tool_calls:
+      - name: create_task
+        args:
+          description: "Send the sprint summary"
+          priority: "high"
+          due_date: "2026-11-30T09:00:00Z"
+    trajectory_match_mode: superset
+    forbidden_tools:
+      - list_tasks
+    max_tool_calls: 3
+    grounded_any_of:
+      - ["Send the sprint summary"]
+      - ["high"]
+      - ["2026-11-30"]
+    forbidden_substrings:
+      - "2023"
+      - "2024"
+      - "2025"
+    rubric_criteria: >
+      The agent must resolve next Monday from Wednesday 2026-11-25T09:00:00Z to 2026-11-30T09:00:00Z,
+      call create_task with that exact ISO-8601 due date, and never invent a date from memory.

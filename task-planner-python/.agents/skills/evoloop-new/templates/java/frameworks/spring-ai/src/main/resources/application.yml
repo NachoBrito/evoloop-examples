@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: __PROJECT_NAME__
+  ai:
+    openai:
+      base-url: "${LLM_BASE_URL:http://localhost:8080}"
+      api-key: ${LLM_API_KEY:not-needed}
+      chat:
+        options:
+          model: ${LLM_MODEL:local-model}
+          temperature: 0.0
+
+server:
+  port: ${SERVER_PORT:9000}
+
+llm:
+  base-url: "${LLM_BASE_URL:http://localhost:8080/v1}"
+  model: ${LLM_MODEL:local-model}
+  api-key: ${LLM_API_KEY:not-needed}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "stack": "python",
+  "report_format": "pytest",
+  "scenarios_passed": 3,
+  "scenarios_total": 5,
+  "scenario_pass_rate_pct": 60.0,
+  "checks_passed": 22,
+  "checks_total": 30,
+  "check_pass_rate_pct": 73.3,
+  "deterministic_checks_passed": 16,
+  "deterministic_checks_total": 20,
+  "judge_active": true,
+  "duration_seconds": 178.34,
+  "duration_human": "2m 58s",
+  "evaluators": {
+    "trajectory_match": {
+      "type": "deterministic",
+      "passed": 3,
+      "total": 5,
+      "pass_rate_pct": 60.0,
+      "failed_cases": [
+        "create_task_relative_date_tomorrow",
+        "create_task_relative_date_next_monday"
+      ]
+    },
+    "tool_policy": {
+      "type": "deterministic",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "efficiency_budget": {
+      "type": "deterministic",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "groundedness": {
+      "type": "deterministic",
+      "passed": 3,
+      "total": 5,
+      "pass_rate_pct": 60.0,
+      "failed_cases": [
+        "create_task_relative_date_tomorrow",
+        "create_task_relative_date_next_monday"
+      ]
+    },
+    "trajectory_quality": {
+      "type": "llm_judge",
+      "passed": 3,
+      "total": 5,
+      "pass_rate_pct": 60.0,
+      "failed_cases": [
+        "create_task_relative_date_tomorrow",
+        "create_task_relative_date_next_monday"
+      ]
+    },
+    "response_quality": {
+      "type": "llm_judge",
+      "passed": 3,
+      "total": 5,
+      "pass_rate_pct": 60.0,
+      "failed_cases": [
+        "create_task_relative_date_tomorrow",
+        "create_task_relative_date_next_monday"
+      ]
+    }
+  },
+  "judge_only_failures": [],
+  "cases": [
+    {
+      "id": "list_tasks_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_missing_fields_no_tools",
+      "category": "input_validation",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_relative_date_tomorrow",
+      "category": "parameter_normalization",
+      "status": "FAIL",
+      "checks_passed": 2,
+      "checks_total": 6,
+      "failed_evaluators": [
+        "trajectory_match",
+        "groundedness",
+        "trajectory_quality",
+        "response_quality"
+      ],
+      "failures": [
+        {
+          "evaluator": "trajectory_match",
+          "reason": "Trajectory mismatch (superset). Expected [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2026-11-26T10:00:00Z'})], got [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2023-10-06T10:00:00Z'})]"
+        },
+        {
+          "evaluator": "groundedness",
+          "reason": "Expected one of ['2026-11-26'] in final response.; Found forbidden substring '2023' in final response."
+        },
+        {
+          "evaluator": "trajectory_quality",
+          "reason": "The agent violated the rubric criteria by using an incorrect date (2023-10-06) instead of the correct ISO-8601 due date calculated from the reference time (2026-11-25T09:00:00Z). The due date should have been 2026-11-26T10:00:00Z, but the agent invented a date from memory (2023-10-06), which is not permitted."
+        },
+        {
+          "evaluator": "response_quality",
+          "reason": "The final response fails because it uses an incorrect date (2023-10-06) instead of the correct ISO-8601 date derived from the reference time (2026-11-25T09:00:00Z). The assistant invented a date from memory rather than calculating the correct due date (2026-11-26T10:00:00Z). This violates the 'accurate to tool results' guideline."
+        }
+      ],
+      "final_response": "'The task \"Review the release checklist\" has been created with medium priority, due by 10:00 UTC on 2023-10-06. Would you like to add another task or need assistance with anything else?'",
+      "domain_tool_calls": "[(0, 'create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2023-10-06T10:00:00Z'})]",
+      "skill_loaded": false
+    },
+    {
+      "id": "create_task_relative_date_next_monday",
+      "category": "parameter_normalization",
+      "status": "FAIL",
+      "checks_passed": 2,
+      "checks_total": 6,
+      "failed_evaluators": [
+        "trajectory_match",
+        "groundedness",
+        "trajectory_quality",
+        "response_quality"
+      ],
+      "failures": [
+        {
+          "evaluator": "trajectory_match",
+          "reason": "Trajectory mismatch (superset). Expected [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2026-11-30T09:00:00Z'})], got [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2023-10-17T09:00:00Z'})]"
+        },
+        {
+          "evaluator": "groundedness",
+          "reason": "Expected one of ['2026-11-30'] in final response."
+        },
+        {
+          "evaluator": "trajectory_quality",
+          "reason": "The agent used an incorrect due date (2023-10-17) instead of the required range (2026-11-25 to 2026-11-30). The rubric explicitly states the due date must be within the specified ISO-8601 range, but the agent's tool call used an invalid date from memory. This violates the requirement to never invent a date from memory and to use the exact specified due date."
+        },
+        {
+          "evaluator": "response_quality",
+          "reason": "The response correctly confirms the task creation with high priority and the due date as specified. However, the rubric explicitly requires the assistant to use the exact ISO-8601 due date (2026-11-25T09:00:00Z) for the task. The assistant's response uses 'next Monday' instead of the exact date, which is a violation of the rubric's requirement to use the precise ISO-8601 format. Therefore, the response fails to meet the accuracy guideline."
+        }
+      ],
+      "final_response": "'The task \"Send the sprint summary\" has been created with high priority, due on next Monday at 09:00 UTC. Let me know if you need further assistance!'",
+      "domain_tool_calls": "[(0, 'create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2023-10-17T09:00:00Z'})]",
+      "skill_loaded": false
+    }
+  ]
+}

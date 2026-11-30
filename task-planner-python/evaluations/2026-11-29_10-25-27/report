@@ -1,0 +1,56 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/nacho/playground/evoloop_examples/task-planner-python/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/nacho/playground/evoloop_examples/task-planner-python
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0, langsmith-0.16.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_agentic_flows.py::test_agentic_flow[list_tasks_happy_path] PASSED [ 20%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_happy_path] FAILED [ 40%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_missing_fields_no_tools] PASSED [ 60%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_tomorrow] PASSED [ 80%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_next_monday] PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_agentic_flow[create_task_happy_path] ___________________
+
+case = {'id': 'create_task_happy_path', 'description': 'User provides all required task fields and the agent creates the task...', 'turns': ["Create a high priority task with description 'Submit the tax report' due on 2026-12-15T17:00:00Z."], ...}
+request = <FixtureRequest for <Coroutine test_agentic_flow[create_task_happy_path]>>
+
+    @pytest.mark.live_agent
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("case", FLOW_CASES, ids=[c["id"] for c in FLOW_CASES])
+    async def test_agentic_flow(case: dict, request: pytest.FixtureRequest) -> None:
+        run_result = await run_flow_case(case)
+    
+        outcomes = run_deterministic_evaluators(run_result, case)
+        if request.config.getoption("--run-judge"):
+            outcomes.extend(run_llm_judge_evaluators(run_result, case))
+    
+        failures = [f"[{o.name}] {o.reason}" for o in outcomes if not o.passed]
+>       assert not failures, (
+            f"Flow '{case['id']}' failed {len(failures)} check(s):\n"
+            + "\n".join(f"  - {f}" for f in failures)
+            + f"\nFinal response: {run_result.final_response!r}"
+            + f"\nDomain tool calls: {[(c.turn_index, c.name, c.args) for c in run_result.domain_tool_calls]}"
+            + f"\nSkill loaded (SKILL.md): {run_result.skill_loaded}"
+        )
+E       AssertionError: Flow 'create_task_happy_path' failed 1 check(s):
+E           - [groundedness] Expected one of ['2026-12-15'] in final response.
+E         Final response: 'The task "Submit the tax report" has been created with high priority and is due on December 15, 2026 at 5:00 PM UTC. Would you like to add another task or need assistance with anything else?'
+E         Domain tool calls: [(0, 'create_task', {'description': 'Submit the tax report', 'priority': 'high', 'due_date': '2026-12-15T17:00:00Z'})]
+E         Skill loaded (SKILL.md): False
+E       assert not ["[groundedness] Expected one of ['2026-12-15'] in final response."]
+
+tests/test_agentic_flows.py:30: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 17 warnings
+  /home/nacho/playground/evoloop_examples/task-planner-python/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_agentic_flows.py::test_agentic_flow[create_task_happy_path]
+============= 1 failed, 4 passed, 17 warnings in 210.38s (0:03:30) =============

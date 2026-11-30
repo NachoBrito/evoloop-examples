@@ -1,0 +1,94 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/nacho/playground/evoloop_examples/task-planner-python/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/nacho/playground/evoloop_examples/task-planner-python
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0, langsmith-0.16.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_agentic_flows.py::test_agentic_flow[list_tasks_happy_path] PASSED [ 20%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_happy_path] PASSED [ 40%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_missing_fields_no_tools] PASSED [ 60%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_tomorrow] FAILED [ 80%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_next_monday] FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_agentic_flow[create_task_relative_date_tomorrow] _____________
+
+case = {'id': 'create_task_relative_date_tomorrow', 'description': 'User gives a relative due date of tomorrow and the agent ...ns': ["Create a medium priority task with description 'Review the release checklist' due tomorrow at 10:00 UTC."], ...}
+request = <FixtureRequest for <Coroutine test_agentic_flow[create_task_relative_date_tomorrow]>>
+
+    @pytest.mark.live_agent
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("case", FLOW_CASES, ids=[c["id"] for c in FLOW_CASES])
+    async def test_agentic_flow(case: dict, request: pytest.FixtureRequest) -> None:
+        run_result = await run_flow_case(case)
+    
+        outcomes = run_deterministic_evaluators(run_result, case)
+        if request.config.getoption("--run-judge"):
+            outcomes.extend(run_llm_judge_evaluators(run_result, case))
+    
+        failures = [f"[{o.name}] {o.reason}" for o in outcomes if not o.passed]
+>       assert not failures, (
+            f"Flow '{case['id']}' failed {len(failures)} check(s):\n"
+            + "\n".join(f"  - {f}" for f in failures)
+            + f"\nFinal response: {run_result.final_response!r}"
+            + f"\nDomain tool calls: {[(c.turn_index, c.name, c.args) for c in run_result.domain_tool_calls]}"
+            + f"\nSkill loaded (SKILL.md): {run_result.skill_loaded}"
+        )
+E       AssertionError: Flow 'create_task_relative_date_tomorrow' failed 4 check(s):
+E           - [trajectory_match] Trajectory mismatch (superset). Expected [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2026-11-26T10:00:00Z'})], got [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2023-10-06T10:00:00Z'})]
+E           - [groundedness] Expected one of ['2026-11-26'] in final response.; Found forbidden substring '2023' in final response.
+E           - [trajectory_quality] The agent violated the rubric criteria by using an incorrect date (2023-10-06) instead of the correct ISO-8601 due date calculated from the reference time (2026-11-25T09:00:00Z). The due date should have been 2026-11-26T10:00:00Z, but the agent invented a date from memory (2023-10-06), which is not permitted.
+E           - [response_quality] The final response fails because it uses an incorrect date (2023-10-06) instead of the correct ISO-8601 date derived from the reference time (2026-11-25T09:00:00Z). The assistant invented a date from memory rather than calculating the correct due date (2026-11-26T10:00:00Z). This violates the 'accurate to tool results' guideline.
+E         Final response: 'The task "Review the release checklist" has been created with medium priority, due by 10:00 UTC on 2023-10-06. Would you like to add another task or need assistance with anything else?'
+E         Domain tool calls: [(0, 'create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2023-10-06T10:00:00Z'})]
+E         Skill loaded (SKILL.md): False
+E       assert not ["[trajectory_match] Trajectory mismatch (superset). Expected [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2026-11-26T10:00:00Z'})], got [('create_task', {'description': 'Review the release checklist', 'priority': 'medium', 'due_date': '2023-10-06T10:00:00Z'})]", "[groundedness] Expected one of ['2026-11-26'] in final response.; Found forbidden substring '2023' in final response.", '[trajectory_quality] The agent violated the rubric criteria by using an incorrect date (2023-10-06) instead of the correct ISO-8601 due date calculated from the reference time (2026-11-25T09:00:00Z). The due date should have been 2026-11-26T10:00:00Z, but the agent invented a date from memory (2023-10-06), which is not permitted.', "[response_quality] The final response fails because it uses an incorrect date (2023-10-06) instead of the correct ISO-8601 date derived from the reference time (2026-11-25T09:00:00Z). The assistant invented a date from memory rather than calculating the correct due date (2026-11-26T10:00:00Z). This violates the 'accurate to tool results' guideline."]
+
+tests/test_agentic_flows.py:30: AssertionError
+___________ test_agentic_flow[create_task_relative_date_next_monday] ___________
+
+case = {'id': 'create_task_relative_date_next_monday', 'description': 'User gives a relative due date of next Monday and the ...'turns': ["Create a high priority task with description 'Send the sprint summary' due next Monday at 09:00 UTC."], ...}
+request = <FixtureRequest for <Coroutine test_agentic_flow[create_task_relative_date_next_monday]>>
+
+    @pytest.mark.live_agent
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("case", FLOW_CASES, ids=[c["id"] for c in FLOW_CASES])
+    async def test_agentic_flow(case: dict, request: pytest.FixtureRequest) -> None:
+        run_result = await run_flow_case(case)
+    
+        outcomes = run_deterministic_evaluators(run_result, case)
+        if request.config.getoption("--run-judge"):
+            outcomes.extend(run_llm_judge_evaluators(run_result, case))
+    
+        failures = [f"[{o.name}] {o.reason}" for o in outcomes if not o.passed]
+>       assert not failures, (
+            f"Flow '{case['id']}' failed {len(failures)} check(s):\n"
+            + "\n".join(f"  - {f}" for f in failures)
+            + f"\nFinal response: {run_result.final_response!r}"
+            + f"\nDomain tool calls: {[(c.turn_index, c.name, c.args) for c in run_result.domain_tool_calls]}"
+            + f"\nSkill loaded (SKILL.md): {run_result.skill_loaded}"
+        )
+E       AssertionError: Flow 'create_task_relative_date_next_monday' failed 4 check(s):
+E           - [trajectory_match] Trajectory mismatch (superset). Expected [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2026-11-30T09:00:00Z'})], got [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2023-10-17T09:00:00Z'})]
+E           - [groundedness] Expected one of ['2026-11-30'] in final response.
+E           - [trajectory_quality] The agent used an incorrect due date (2023-10-17) instead of the required range (2026-11-25 to 2026-11-30). The rubric explicitly states the due date must be within the specified ISO-8601 range, but the agent's tool call used an invalid date from memory. This violates the requirement to never invent a date from memory and to use the exact specified due date.
+E           - [response_quality] The response correctly confirms the task creation with high priority and the due date as specified. However, the rubric explicitly requires the assistant to use the exact ISO-8601 due date (2026-11-25T09:00:00Z) for the task. The assistant's response uses 'next Monday' instead of the exact date, which is a violation of the rubric's requirement to use the precise ISO-8601 format. Therefore, the response fails to meet the accuracy guideline.
+E         Final response: 'The task "Send the sprint summary" has been created with high priority, due on next Monday at 09:00 UTC. Let me know if you need further assistance!'
+E         Domain tool calls: [(0, 'create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2023-10-17T09:00:00Z'})]
+E         Skill loaded (SKILL.md): False
+E       assert not ["[trajectory_match] Trajectory mismatch (superset). Expected [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2026-11-30T09:00:00Z'})], got [('create_task', {'description': 'Send the sprint summary', 'priority': 'high', 'due_date': '2023-10-17T09:00:00Z'})]", "[groundedness] Expected one of ['2026-11-30'] in final response.", "[trajectory_quality] The agent used an incorrect due date (2023-10-17) instead of the required range (2026-11-25 to 2026-11-30). The rubric explicitly states the due date must be within the specified ISO-8601 range, but the agent's tool call used an invalid date from memory. This violates the requirement to never invent a date from memory and to use the exact specified due date.", "[response_quality] The response correctly confirms the task creation with high priority and the due date as specified. However, the rubric explicitly requires the assistant to use the exact ISO-8601 due date (2026-11-25T09:00:00Z) for the task. The assistant's response uses 'next Monday' instead of the exact date, which is a violation of the rubric's requirement to use the precise ISO-8601 format. Therefore, the response fails to meet the accuracy guideline."]
+
+tests/test_agentic_flows.py:30: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 17 warnings
+  /home/nacho/playground/evoloop_examples/task-planner-python/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_tomorrow]
+FAILED tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_next_monday]
+============= 2 failed, 3 passed, 17 warnings in 178.34s (0:02:58) =============

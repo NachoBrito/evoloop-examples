@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/nacho/playground/evoloop_examples/task-planner-python/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/nacho/playground/evoloop_examples/task-planner-python
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0, langsmith-0.16.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_agentic_flows.py::test_agentic_flow[list_tasks_happy_path] PASSED [ 20%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_happy_path] PASSED [ 40%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_missing_fields_no_tools] PASSED [ 60%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_tomorrow] PASSED [ 80%]
+tests/test_agentic_flows.py::test_agentic_flow[create_task_relative_date_next_monday] PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 17 warnings
+  /home/nacho/playground/evoloop_examples/task-planner-python/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 5 passed, 17 warnings in 188.52s (0:03:08) ==================

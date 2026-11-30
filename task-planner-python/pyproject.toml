@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "task-planner-python"
+version = "0.1.0"
+description = "Evaluation-ready Task Planner agent application scaffolded with evoloop."
+requires-python = ">=3.11"
+dependencies = [
+    "deepagents>=0.1.0",
+    "langchain-openai>=0.3.0",
+]
+
+[project.scripts]
+task-planner-python = "task_planner_python.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/task_planner_python"]
+
+[dependency-groups]
+eval = [
+    "agentevals>=0.0.9",
+    "arize-phoenix-evals>=3.10.0",
+    "openai>=1.0.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pyyaml>=6.0.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

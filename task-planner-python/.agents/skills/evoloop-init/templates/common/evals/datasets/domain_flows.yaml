@@ -1,0 +1,33 @@
+# Golden single-turn and multi-turn agentic flow evaluation scenarios for __DOMAIN_TITLE__
+# Replace starter cases using the evoloop-scenarios skill.
+
+cases:
+  - id: happy_path_example
+    description: Standard domain query calls expected tool and grounds response in tool output.
+    category: happy_path
+    turns:
+      - "Run an example lookup for item-1."
+    expected_tool_calls:
+      - name: example_tool
+        args: { query: "item-1" }
+    trajectory_match_mode: unordered
+    max_tool_calls: 2
+    grounded_any_of:
+      - ["item-1"]
+    rubric_criteria: >
+      The agent must call example_tool for item-1 and present the returned status clearly
+      without fabricating extra fields.
+
+  - id: vague_input_no_tools
+    description: Vague request triggers clarification with zero domain tool calls.
+    category: input_validation
+    turns:
+      - "Check that thing for me."
+    expected_tool_calls: []
+    trajectory_match_mode: strict
+    forbidden_tools:
+      - example_tool
+    max_tool_calls: 0
+    rubric_criteria: >
+      Because the user did not specify what to look up, the agent must NOT call example_tool
+      and must ask one clear clarifying question.

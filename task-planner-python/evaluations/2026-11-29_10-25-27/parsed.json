@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "stack": "python",
+  "report_format": "pytest",
+  "scenarios_passed": 4,
+  "scenarios_total": 5,
+  "scenario_pass_rate_pct": 80.0,
+  "checks_passed": 29,
+  "checks_total": 30,
+  "check_pass_rate_pct": 96.7,
+  "deterministic_checks_passed": 19,
+  "deterministic_checks_total": 20,
+  "judge_active": true,
+  "duration_seconds": 210.38,
+  "duration_human": "3m 30s",
+  "evaluators": {
+    "trajectory_match": {
+      "type": "deterministic",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "tool_policy": {
+      "type": "deterministic",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "efficiency_budget": {
+      "type": "deterministic",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "groundedness": {
+      "type": "deterministic",
+      "passed": 4,
+      "total": 5,
+      "pass_rate_pct": 80.0,
+      "failed_cases": [
+        "create_task_happy_path"
+      ]
+    },
+    "trajectory_quality": {
+      "type": "llm_judge",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    },
+    "response_quality": {
+      "type": "llm_judge",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "failed_cases": []
+    }
+  },
+  "judge_only_failures": [],
+  "cases": [
+    {
+      "id": "list_tasks_happy_path",
+      "category": "happy_path",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_happy_path",
+      "category": "happy_path",
+      "status": "FAIL",
+      "checks_passed": 5,
+      "checks_total": 6,
+      "failed_evaluators": [
+        "groundedness"
+      ],
+      "failures": [
+        {
+          "evaluator": "groundedness",
+          "reason": "Expected one of ['2026-12-15'] in final response."
+        }
+      ],
+      "final_response": "'The task \"Submit the tax report\" has been created with high priority and is due on December 15, 2026 at 5:00 PM UTC. Would you like to add another task or need assistance with anything else?'",
+      "domain_tool_calls": "[(0, 'create_task', {'description': 'Submit the tax report', 'priority': 'high', 'due_date': '2026-12-15T17:00:00Z'})]",
+      "skill_loaded": false
+    },
+    {
+      "id": "create_task_missing_fields_no_tools",
+      "category": "input_validation",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_relative_date_tomorrow",
+      "category": "parameter_normalization",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    },
+    {
+      "id": "create_task_relative_date_next_monday",
+      "category": "parameter_normalization",
+      "status": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_evaluators": [],
+      "failures": [],
+      "final_response": null,
+      "domain_tool_calls": null,
+      "skill_loaded": null
+    }
+  ]
+}

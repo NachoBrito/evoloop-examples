@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Java
+target/
+.gradle/
+*.class
+
+# Evoloop transient state
+.evoloop/.evolve-lock
+.evoloop/.evolve-state.json
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

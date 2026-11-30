@@ -1,0 +1,25 @@
+package __JAVA_PACKAGE__.evals;
+
+import java.util.List;
+import java.util.Map;
+
+/** Framework-agnostic evaluation trace records for __DOMAIN_TITLE__ agentic flows. */
+public record FlowRunResult(
+        String caseId,
+        List<TurnResult> turns,
+        List<DomainToolCall> domainToolCalls,
+        String finalResponse,
+        double totalLatencySeconds,
+        boolean skillLoaded) {
+
+    public record DomainToolCall(String name, Map<String, Object> args, int turnIndex) {}
+
+    public record TurnResult(
+            int turnIndex,
+            String userInput,
+            List<DomainToolCall> domainToolCalls,
+            String finalResponse,
+            double latencySeconds) {}
+
+    public record EvalOutcome(String name, boolean passed, double score, String reason) {}
+}
