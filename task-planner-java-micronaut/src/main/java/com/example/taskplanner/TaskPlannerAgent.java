@@ -12,8 +12,6 @@ import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.tool.ToolExecution;
 import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -27,15 +25,16 @@ public class TaskPlannerAgent {
     public static final String DEFAULT_LLM_BASE_URL = "http://localhost:8080/v1";
     public static final String DEFAULT_LLM_MODEL = "local-model";
 
-    // Keep SYSTEM_PROMPT compact (<= 120 words) and refactor rather than append patches.
+    // Keep SYSTEM_PROMPT within 120 words. Consolidate rules instead of duplicate patches.
     public static final String SYSTEM_PROMPT =
-            "You are a Task Planner assistant. Follow AGENTS.md strictly. "
-                    + "Report only tasks returned by list_tasks or created by create_task, and never invent data. "
-                    + "Before calling create_task, confirm that description is present, priority is LOW, MEDIUM, or HIGH, "
-                    + "and due_date uses ISO-8601 format (YYYY-MM-DDTHH:MM:SS). "
-                    + "If any required field is missing or invalid, ask one clear clarifying question without calling tools. "
-                    + "If a tool returns an error, reply briefly and honestly without guessing missing values. "
-                    + "Politely decline requests outside task planning.";
+            "You are a Task Planner assistant. "
+                    + "Report only tasks that list_tasks returns or create_task creates, and never invent data. "
+                    + "Before you call create_task, verify a description, priority (LOW, MEDIUM, or HIGH), "
+                    + "and a user-supplied due_date in YYYY-MM-DDTHH:MM:SS format. "
+                    + "Never guess or convert relative or vague dates such as tomorrow or next Tuesday afternoon. "
+                    + "If any field is missing, vague, or invalid, call zero tools and ask one clear clarifying question. "
+                    + "If a tool returns an error, reply briefly and honestly without invented data. "
+                    + "Decline requests outside task planning politely with zero tool calls.";
 
     public static final Set<String> DOMAIN_TOOLS = Set.of("list_tasks", "create_task");
 
@@ -108,19 +107,7 @@ public class TaskPlannerAgent {
     private String invokeCreateTask(Map<String, Object> args) {
         String description = args.get("description") == null ? null : String.valueOf(args.get("description"));
         String priority = args.get("priority") == null ? null : String.valueOf(args.get("priority"));
-        Object rawDueDate = args.get("due_date");
-        LocalDateTime dueDate;
-        if (rawDueDate == null) {
-            dueDate = null;
-        } else if (rawDueDate instanceof LocalDateTime dt) {
-            dueDate = dt;
-        } else {
-            try {
-                dueDate = LocalDateTime.parse(String.valueOf(rawDueDate).trim());
-            } catch (DateTimeParseException exc) {
-                return "Error: Invalid due_date '" + rawDueDate + "'. Use ISO-8601 format YYYY-MM-DDTHH:MM:SS.";
-            }
-        }
+        String dueDate = args.get("due_date") == null ? null : String.valueOf(args.get("due_date"));
         return tools.createTask(description, priority, dueDate);
     }
 

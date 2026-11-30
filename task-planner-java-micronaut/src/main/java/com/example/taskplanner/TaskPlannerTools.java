@@ -4,6 +4,7 @@ import dev.langchain4j.agent.tool.P;
 import jakarta.inject.Singleton;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,17 +44,26 @@ public class TaskPlannerTools {
 
     @io.micronaut.mcp.annotations.Tool(
             name = "create_task",
-            description = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and ISO-8601 due_date.")
+            description = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and an explicit due_date in YYYY-MM-DDTHH:MM:SS format. Use only an exact timestamp from the user. Never guess or convert relative dates.")
     @dev.langchain4j.agent.tool.Tool(
             name = "create_task",
-            value = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and ISO-8601 due_date.")
+            value = "Create a task with a description, priority (LOW, MEDIUM, or HIGH), and an explicit due_date in YYYY-MM-DDTHH:MM:SS format. Use only an exact timestamp from the user. Never guess or convert relative dates.")
     public String createTask(
             @P("Task description.") String description,
             @P("Task priority: LOW, MEDIUM, or HIGH.") String priority,
-            @P("Task due date and time in ISO-8601 format, for example 2026-12-01T14:30:00.")
-                    LocalDateTime due_date) {
+            @P("Explicit user-supplied due date in ISO-8601 format (YYYY-MM-DDTHH:MM:SS), for example 2026-12-01T14:30:00. Never guess or convert relative dates.")
+                    String due_date) {
+        if (due_date == null || due_date.isBlank()) {
+            return "Error: Invalid due_date '" + due_date + "'. Use ISO-8601 format YYYY-MM-DDTHH:MM:SS.";
+        }
+        LocalDateTime parsedDueDate;
         try {
-            TaskItem created = client.createTask(description, priority, due_date);
+            parsedDueDate = LocalDateTime.parse(due_date.trim());
+        } catch (DateTimeParseException exc) {
+            return "Error: Invalid due_date '" + due_date + "'. Use ISO-8601 format YYYY-MM-DDTHH:MM:SS.";
+        }
+        try {
+            TaskItem created = client.createTask(description, priority, parsedDueDate);
             return "Created " + formatTask(created);
         } catch (RuntimeException exc) {
             return "Error: " + exc.getMessage();

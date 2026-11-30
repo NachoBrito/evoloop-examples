@@ -2,6 +2,7 @@ package com.example.taskplanner.evals;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,6 +16,7 @@ import com.example.taskplanner.evals.FlowRunResult.EvalOutcome;
 import com.example.taskplanner.evals.FlowRunResult.TurnResult;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.agent.tool.ToolSpecifications;
+import dev.langchain4j.model.chat.request.json.JsonStringSchema;
 import io.micronaut.context.ApplicationContext;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -75,6 +77,29 @@ class EvalFrameworkTest {
         assertEquals(
                 Set.of("description", "priority", "due_date"),
                 byName.get("create_task").parameters().properties().keySet());
+        assertInstanceOf(
+                JsonStringSchema.class,
+                byName.get("create_task").parameters().properties().get("due_date"),
+                "create_task due_date parameter must use JsonStringSchema");
+    }
+
+    @Test
+    void createTaskToolParsesIsoDueDateAndRejectsInvalidDates() {
+        TaskPlannerTools tools = new TaskPlannerTools(new FakeTaskPlannerClient());
+
+        String created = tools.createTask("Prepare sprint demo", "HIGH", "2026-12-10T15:00:00");
+        assertTrue(created.startsWith("Created TASK-103:"));
+        assertTrue(created.contains("due_date=2026-12-10T15:00:00"));
+
+        String blankError = tools.createTask("Update onboarding guide", "MEDIUM", "   ");
+        assertTrue(blankError.startsWith("Error: Invalid due_date"));
+
+        String nullError = tools.createTask("Update onboarding guide", "MEDIUM", null);
+        assertTrue(nullError.startsWith("Error: Invalid due_date"));
+
+        String relativeError = tools.createTask("Update onboarding guide", "MEDIUM", "next Tuesday afternoon");
+        assertTrue(relativeError.startsWith("Error: Invalid due_date"));
+        assertTrue(relativeError.contains("YYYY-MM-DDTHH:MM:SS"));
     }
 
     @Test
