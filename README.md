@@ -2,7 +2,7 @@
 
 Illustrative examples of AI agents built and refined with **[Evoloop](https://github.com/NachoBrito/evoloop)**, an evaluation-driven development framework for agentic flows.
 
-This repository starts with a Python example and will grow to include additional agents built with other languages, frameworks, and stacks.
+This repository includes examples across different languages, frameworks, and stacks, and will continue to grow with additional agents over time.
 
 ---
 
@@ -26,6 +26,7 @@ See the [Evoloop repository](https://github.com/NachoBrito/evoloop) for installa
 | Example | Stack / Framework | Description | Evaluations |
 | :--- | :--- | :--- | :--- |
 | [`task-planner-python`](./task-planner-python/README.md) | Python (`uv`, `deepagents`) | Task Planner agent with `list_tasks` and `create_task` tools, deterministic fakes, and multi-turn memory. | [3 runs: 60% → 100%](./task-planner-python/evaluations/README.md) |
+| [`task-planner-java-micronaut`](./task-planner-java-micronaut/README.md) | Java (Maven, Micronaut 5, LangChain4j) | Task Planner HTTP & MCP agent with `list_tasks` and `create_task` tools, deterministic fakes, and multi-turn memory. | [4 runs: 57% → 100%](./task-planner-java-micronaut/evaluations/README.md) |
 
 *More examples built with additional languages and agent frameworks will be added here over time.*
 
