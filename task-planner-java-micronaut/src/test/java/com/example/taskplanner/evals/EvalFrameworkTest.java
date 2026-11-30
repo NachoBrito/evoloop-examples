@@ -20,6 +20,7 @@ import dev.langchain4j.model.chat.request.json.JsonStringSchema;
 import io.micronaut.context.ApplicationContext;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -37,6 +38,28 @@ class EvalFrameworkTest {
         assertTrue(
                 wordCount >= 10 && wordCount <= 120,
                 "SYSTEM_PROMPT has " + wordCount + " words (budget <= 120)");
+    }
+
+    @Test
+    void systemPromptPrioritizesScopeRuleAndAvoidsTomorrowExample() {
+        String lower = TaskPlannerAgent.SYSTEM_PROMPT.toLowerCase(Locale.ROOT);
+
+        int scopeIndex = lower.indexOf("outside task planning");
+        int declineIndex = lower.indexOf("decline politely");
+        int createValidationIndex = lower.indexOf("before you call create_task");
+
+        assertTrue(scopeIndex >= 0, "SYSTEM_PROMPT must include the scope boundary rule");
+        assertTrue(declineIndex > scopeIndex, "SYSTEM_PROMPT must instruct a polite decline for requests outside task planning");
+        assertTrue(createValidationIndex >= 0, "SYSTEM_PROMPT must include the create_task validation rule");
+        assertTrue(
+                scopeIndex < createValidationIndex && declineIndex < createValidationIndex,
+                "SYSTEM_PROMPT must place the scope-decline rule before create_task validation");
+        assertTrue(
+                lower.contains("never guess or convert relative or vague dates"),
+                "SYSTEM_PROMPT must forbid guessing or converting relative or vague dates");
+        assertFalse(
+                lower.contains("tomorrow"),
+                "SYSTEM_PROMPT must not embed the word 'tomorrow'");
     }
 
     @Test
